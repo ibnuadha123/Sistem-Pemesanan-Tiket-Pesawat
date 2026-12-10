@@ -9,6 +9,14 @@
 
 using namespace std;
 
+// Sisi pada adjacency list: indeks kota tujuan dan biayanya.
+struct AdjEdge {
+    int to;
+    long long cost;
+};
+
+static const long long INF = numeric_limits<long long>::max() / 4;
+
 // Menghapus spasi di awal/akhir dan mengubah nama kota menjadi huruf kecil.
 static string normalizeCity(const string& city) {
     size_t start = 0;
@@ -71,17 +79,216 @@ static int getCityIndex(const vector<string>& cities, const string& city) {
     return -1;
 }
 
-// Mengubah angka menjadi format Rupiah, contoh 1250000 menjadi Rp 1.250.000.
-static string formatRupiah(long long amount) {
-    string number = to_string(amount);
+// Menyusun adjacency list dari data tiket.
+// Setiap tiket menjadi sisi berarah asal -> tujuan dengan bobot harga.
+// Jika ada beberapa tiket untuk rute yang sama, dipakai harga termurah.
+static vector<vector<AdjEdge> > buildGraph(const vector<string>& cities) {
+    vector<vector<AdjEdge> > adj(cities.size());
+
+    for (size_t i = 0; i < tickets.size(); i++) {
+        if (tickets[i].price < 0) {
+            continue;
+        }
+
+        int from = getCityIndex(cities, tickets[i].origin);
+        int to = getCityIndex(cities, tickets[i].destination);
+
+        if (from == -1 || to == -1 || from == to) {
+            continue;
+        }
+
+        bool updated = false;
+        for (size_t k = 0; k < adj[from].size(); k++) {
+            if (adj[from][k].to == to) {
+                if (tickets[i].price < adj[from][k].cost) {
+                    adj[from][k].cost = tickets[i].price;
+                }
+                updated = true;
+                break;
+            }
+        }
+
+        if (!updated) {
+            AdjEdge edge;
+            edge.to = to;
+            edge.cost = tickets[i].price;
+            adj[from].push_back(edge);
+        }
+    }
+
+    return adj;
+}
+
+// Algoritma Dijkstra pada adjacency list.
+// Pemilihan simpul terdekat memakai pencarian linear, O(V^2 + E).
+static void dijkstra(const vector<vector<AdjEdge> >& adj, int source,
+                     vector<long long>& distance, vector<int>& previous) {
+    int cityCount = static_cast<int>(adj.size());
+    distance.assign(cityCount, INF);
+    previous.assign(cityCount, -1);
+    vector<bool> visited(cityCount, false);
+
+    distance[source] = 0;
+
+    for (int count = 0; count < cityCount; count++) {
+        int current = -1;
+
+        // Pilih kota yang belum dikunjungi dengan biaya sementara terkecil.
+        for (int i = 0; i < cityCount; i++) {
+            if (!visited[i] && distance[i] != INF) {
+                if (current == -1 || distance[i] < distance[current]) {
+                    current = i;
+                }
+            }
+        }
+
+        // Tidak ada kota lain yang dapat dijangkau.
+        if (current == -1) {
+            break;
+        }
+
+        visited[current] = true;
+
+        // Relaksasi: perbarui biaya menuju kota tetangga.
+        for (size_t k = 0; k < adj[current].size(); k++) {
+            int next = adj[current][k].to;
+            long long newDistance = distance[current] + adj[current][k].cost;
+
+            if (!visited[next] && newDistance < distance[next]) {
+                distance[next] = newDistance;
+                previous[next] = current;
+            }
+        }
+    }
+}
+
+static void setError(string* errorMessage, const string& message) {
+    if (errorMessage != nullptr) {
+        *errorMessage = message;
+    }
+}
+
+vector<string> getCityList() {
+    return getCities();
+}
+
+vector<GraphEdge> getGraphEdges() {
+    vector<string> cities = getCities();
+    vector<vector<AdjEdge> > adj = buildGraph(cities);
+    vector<GraphEdge> edges;
+
+    for (size_t from = 0; from < adj.size(); from++) {
+        for (size_t k = 0; k < adj[from].size(); k++) {
+            GraphEdge edge;
+            edge.from = cities[from];
+            edge.to = cities[adj[from][k].to];
+            edge.cost = adj[from][k].cost;
+            edges.push_back(edge);
+        }
+    }
+
+    return edges;
+}
+
+long long getDirectCost(const string& from, const string& to) {
+    vector<string> cities = getCities();
+    int source = getCityIndex(cities, from);
+    int target = getCityIndex(cities, to);
+
+    if (source == -1 || target == -1) {
+        return -1;
+    }
+
+    vector<vector<AdjEdge> > adj = buildGraph(cities);
+    for (size_t k = 0; k < adj[source].size(); k++) {
+        if (adj[source][k].to == target) {
+            return adj[source][k].cost;
+        }
+    }
+
+    return -1;
+}
+
+bool shortestPath(const string& from, const string& to,
+                  vector<string>& path, long long& totalCost,
+                  string* errorMessage) {
+    path.clear();
+    totalCost = 0;
+
+    vector<string> cities = getCities();
+    if (cities.empty()) {
+        setError(errorMessage, "Belum ada data tiket untuk membentuk Graph.");
+        return false;
+    }
+
+    if (normalizeCity(from).empty() || normalizeCity(to).empty()) {
+        setError(errorMessage, "Nama kota tidak boleh kosong.");
+        return false;
+    }
+
+    int source = getCityIndex(cities, from);
+    int target = getCityIndex(cities, to);
+
+    if (source == -1) {
+        setError(errorMessage, "Kota asal \"" + from + "\" tidak ditemukan dalam data tiket.");
+        return false;
+    }
+
+    if (target == -1) {
+        setError(errorMessage, "Kota tujuan \"" + to + "\" tidak ditemukan dalam data tiket.");
+        return false;
+    }
+
+    if (source == target) {
+        setError(errorMessage, "Kota asal dan kota tujuan sama.");
+        return false;
+    }
+
+    vector<vector<AdjEdge> > adj = buildGraph(cities);
+    vector<long long> distance;
+    vector<int> previous;
+    dijkstra(adj, source, distance, previous);
+
+    if (distance[target] == INF) {
+        setError(errorMessage, "Tidak ditemukan rute dari " + cities[source] +
+                               " menuju " + cities[target] + ".");
+        return false;
+    }
+
+    // Menyusun kembali jalur dari kota tujuan ke kota asal.
+    vector<int> indexPath;
+    for (int current = target; current != -1; current = previous[current]) {
+        indexPath.push_back(current);
+    }
+
+    if (indexPath.back() != source) {
+        setError(errorMessage, "Rute tidak dapat disusun.");
+        return false;
+    }
+
+    reverse(indexPath.begin(), indexPath.end());
+
+    for (size_t i = 0; i < indexPath.size(); i++) {
+        path.push_back(cities[indexPath[i]]);
+    }
+    totalCost = distance[target];
+
+    return true;
+}
+
+string formatRupiah(long long amount) {
+    bool negative = amount < 0;
+    string number = to_string(negative ? -amount : amount);
 
     for (int position = static_cast<int>(number.length()) - 3;
          position > 0; position -= 3) {
         number.insert(static_cast<size_t>(position), ".");
     }
 
-    return "Rp " + number;
+    return negative ? "-Rp " + number : "Rp " + number;
 }
+
+// ===== Versi konsol (dipakai menu lama di main.cpp) =====
 
 // Meminta input nama kota dari pengguna.
 static bool readCity(const string& prompt, string& city) {
@@ -107,21 +314,15 @@ int findCityIndex(const string& city) {
 }
 
 void findShortestPath() {
-    if (tickets.empty()) {
+    vector<string> cities = getCityList();
+
+    if (cities.empty()) {
         cout << "\nBelum ada data tiket untuk membentuk Graph.\n";
         return;
     }
 
-    vector<string> cities = getCities();
-    int cityCount = static_cast<int>(cities.size());
-
-    if (cityCount == 0) {
-        cout << "\nBelum ada data kota yang tersedia.\n";
-        return;
-    }
-
     cout << "\n========== DAFTAR KOTA ==========" << '\n';
-    for (int i = 0; i < cityCount; i++) {
+    for (size_t i = 0; i < cities.size(); i++) {
         cout << i + 1 << ". " << cities[i] << '\n';
     }
 
@@ -135,140 +336,35 @@ void findShortestPath() {
         return;
     }
 
-    int source = findCityIndex(origin);
-    int target = findCityIndex(destination);
+    vector<string> path;
+    long long totalCost = 0;
+    string errorMessage;
 
-    if (source == -1) {
-        cout << "Kota asal tidak ditemukan dalam data tiket.\n";
+    if (!shortestPath(origin, destination, path, totalCost, &errorMessage)) {
+        cout << errorMessage << '\n';
         return;
     }
-
-    if (target == -1) {
-        cout << "Kota tujuan tidak ditemukan dalam data tiket.\n";
-        return;
-    }
-
-    // Membuat adjacency matrix. INF berarti tidak ada rute langsung.
-    const long long INF = numeric_limits<long long>::max() / 4;
-    vector<vector<long long> > graph(
-        cityCount, vector<long long>(cityCount, INF)
-    );
-
-    for (int i = 0; i < cityCount; i++) {
-        graph[i][i] = 0;
-    }
-
-    // Setiap tiket menjadi edge berarah dari kota asal ke kota tujuan.
-    // Jika ada beberapa tiket untuk rute yang sama, gunakan harga termurah.
-    for (size_t i = 0; i < tickets.size(); i++) {
-        if (tickets[i].price < 0) {
-            continue;
-        }
-
-        int from = getCityIndex(cities, tickets[i].origin);
-        int to = getCityIndex(cities, tickets[i].destination);
-
-        if (from != -1 && to != -1 && from != to) {
-            if (tickets[i].price < graph[from][to]) {
-                graph[from][to] = tickets[i].price;
-            }
-        }
-    }
-
-    // Inisialisasi algoritma Dijkstra.
-    vector<long long> distance(cityCount, INF);
-    vector<bool> visited(cityCount, false);
-    vector<int> previous(cityCount, -1);
-
-    distance[source] = 0;
-
-    // Dijkstra menggunakan adjacency matrix.
-    for (int count = 0; count < cityCount; count++) {
-        int current = -1;
-
-        // Pilih kota yang belum dikunjungi dengan biaya sementara terkecil.
-        for (int i = 0; i < cityCount; i++) {
-            if (!visited[i] && distance[i] != INF) {
-                if (current == -1 || distance[i] < distance[current]) {
-                    current = i;
-                }
-            }
-        }
-
-        // Tidak ada kota lain yang dapat dijangkau.
-        if (current == -1) {
-            break;
-        }
-
-        visited[current] = true;
-
-        // Perbarui biaya menuju seluruh kota tetangga.
-        for (int next = 0; next < cityCount; next++) {
-            if (!visited[next] && graph[current][next] != INF) {
-                long long newDistance = distance[current] + graph[current][next];
-
-                if (newDistance < distance[next]) {
-                    distance[next] = newDistance;
-                    previous[next] = current;
-                }
-            }
-        }
-    }
-
-    if (distance[target] == INF) {
-        cout << "\nTidak ditemukan rute dari " << cities[source]
-             << " menuju " << cities[target] << ".\n";
-        return;
-    }
-
-    // Menyusun kembali jalur dari kota tujuan ke kota asal.
-    vector<int> path;
-    int current = target;
-
-    while (current != -1) {
-        path.push_back(current);
-
-        if (current == source) {
-            break;
-        }
-
-        current = previous[current];
-    }
-
-    if (path.empty() || path.back() != source) {
-        cout << "Rute tidak dapat ditampilkan.\n";
-        return;
-    }
-
-    reverse(path.begin(), path.end());
 
     // Menampilkan hasil rute dan rincian biaya setiap perjalanan.
     cout << "\n========== RUTE DENGAN BIAYA MINIMUM ==========\n";
-    cout << "Kota asal   : " << cities[source] << '\n';
-    cout << "Kota tujuan : " << cities[target] << '\n';
+    cout << "Kota asal   : " << path.front() << '\n';
+    cout << "Kota tujuan : " << path.back() << '\n';
     cout << "Rute        : ";
 
     for (size_t i = 0; i < path.size(); i++) {
-        cout << cities[path[i]];
+        cout << path[i];
         if (i + 1 < path.size()) {
             cout << " -> ";
         }
     }
     cout << '\n';
 
-    if (path.size() == 1) {
-        cout << "Anda sudah berada di kota tujuan.\n";
-    } else {
-        cout << "\nRincian biaya perjalanan:\n";
-        for (size_t i = 0; i + 1 < path.size(); i++) {
-            int from = path[i];
-            int to = path[i + 1];
-
-            cout << cities[from] << " -> " << cities[to]
-                 << " : " << formatRupiah(graph[from][to]) << '\n';
-        }
+    cout << "\nRincian biaya perjalanan:\n";
+    for (size_t i = 0; i + 1 < path.size(); i++) {
+        cout << path[i] << " -> " << path[i + 1]
+             << " : " << formatRupiah(getDirectCost(path[i], path[i + 1])) << '\n';
     }
 
-    cout << "\nTotal biaya minimum: " << formatRupiah(distance[target]) << '\n';
+    cout << "\nTotal biaya minimum: " << formatRupiah(totalCost) << '\n';
     cout << "===============================================\n";
 }
