@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 #include "graphtab.h"
+#include "stacktab.h"
 
 #include <QLabel>
 #include <QTabWidget>
@@ -24,7 +25,9 @@ MainWindow::MainWindow(QWidget* parent)
     addFeatureTab(createPlaceholderTab(
         "Pemesanan\n(pilih ID tiket dan jumlah penumpang)"), "Pemesanan");
 
-    // Tab tambahan (Stack/Queue/Heap) ditambahkan di sini bila modulnya sudah ada:
+    addFeatureTab(new StackTab(this), "Riwayat");
+
+    // Tab tambahan (Queue/Heap) ditambahkan di sini bila modulnya sudah ada:
     // addFeatureTab(new HeapTab(this), "Heap");
 
     tabs->setCurrentIndex(3); // tab Graph
