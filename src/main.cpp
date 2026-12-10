@@ -10,7 +10,7 @@ using namespace std;
 int main() {
     initTickets();
 
-    int choice;
+    int choice = -1;
 
     do {
         cout << "\n========== SISTEM PEMESANAN TIKET ==========\n";
@@ -26,6 +26,12 @@ int main() {
         cout << "Pilih menu: ";
 
         if (!(cin >> choice)) {
+            // Input berakhir (EOF), hentikan program agar tidak berulang terus.
+            if (cin.eof()) {
+                cout << "\nInput berakhir. Program dihentikan.\n";
+                break;
+            }
+            choice = -1;
             cin.clear();
             cin.ignore(1000, '\n');
             cout << "Input harus berupa angka.\n";

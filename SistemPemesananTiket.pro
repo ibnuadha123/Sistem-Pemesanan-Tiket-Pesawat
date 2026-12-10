@@ -1,0 +1,34 @@
+# Project qmake (alternatif CMakeLists.txt) untuk Qt Creator.
+QT += core gui widgets
+
+TARGET = tiket_gui
+TEMPLATE = app
+
+# Qt 6 membutuhkan C++17; Qt 5 cukup C++11.
+greaterThan(QT_MAJOR_VERSION, 5) {
+    CONFIG += c++17
+} else {
+    CONFIG += c++11
+}
+
+INCLUDEPATH += src gui
+
+# Semua src/*.cpp kecuali src/main.cpp (entry point konsol lama).
+SOURCES += \
+    gui/main.cpp \
+    gui/mainwindow.cpp \
+    gui/graphtab.cpp \
+    src/ticket.cpp \
+    src/search.cpp \
+    src/validation.cpp \
+    src/booking.cpp \
+    src/graph.cpp
+
+HEADERS += \
+    gui/mainwindow.h \
+    gui/graphtab.h \
+    src/ticket.h \
+    src/search.h \
+    src/validation.h \
+    src/booking.h \
+    src/graph.h
