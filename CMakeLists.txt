@@ -32,6 +32,8 @@ if(QT_FOUND)
         gui/mainwindow.cpp
         gui/graphtab.h
         gui/graphtab.cpp
+        gui/stacktab.h
+        gui/stacktab.cpp
     )
     target_link_libraries(tiket_gui PRIVATE tiket_core Qt${QT_VERSION_MAJOR}::Widgets)
 
