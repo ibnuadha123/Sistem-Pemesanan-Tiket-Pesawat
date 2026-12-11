@@ -23,6 +23,7 @@ SOURCES += \
     src/search.cpp \
     src/validation.cpp \
     src/booking.cpp \
+    src/bookingqueue.cpp \
     src/graph.cpp
 
 HEADERS += \
@@ -33,4 +34,5 @@ HEADERS += \
     src/search.h \
     src/validation.h \
     src/booking.h \
+    src/bookingqueue.h \
     src/graph.h

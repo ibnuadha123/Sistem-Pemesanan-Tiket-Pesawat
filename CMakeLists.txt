@@ -8,7 +8,9 @@ add_library(tiket_core STATIC
     src/search.cpp
     src/validation.cpp
     src/booking.cpp
+    src/bookingqueue.cpp
     src/graph.cpp
+    
 )
 target_include_directories(tiket_core PUBLIC src)
 set_target_properties(tiket_core PROPERTIES CXX_STANDARD 11 CXX_STANDARD_REQUIRED ON)

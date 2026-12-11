@@ -3,6 +3,8 @@
 #include "ticket.h"
 
 #include <QFormLayout>
+#include <QLabel>
+#include <QListWidget>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSpinBox>
@@ -16,7 +18,10 @@ BookingTab::BookingTab(QWidget* parent) : QWidget(parent) {
     passengerInput = new QSpinBox(this);
     passengerInput->setRange(1, 100);
 
-    QPushButton* bookButton = new QPushButton("Pesan Tiket", this);
+    QPushButton* bookButton = new QPushButton("Masukkan ke Antrian", this);
+    QPushButton* processButton = new QPushButton("Proses Pesanan Berikutnya", this);
+
+    queueView = new QListWidget(this);
 
     receiptView = new QTextEdit(this);
     receiptView->setReadOnly(true);
@@ -28,9 +33,13 @@ BookingTab::BookingTab(QWidget* parent) : QWidget(parent) {
     QVBoxLayout* layout = new QVBoxLayout(this);
     layout->addLayout(form);
     layout->addWidget(bookButton);
+    layout->addWidget(new QLabel("Antrian Pemesanan:", this));
+    layout->addWidget(queueView);
+    layout->addWidget(processButton);
     layout->addWidget(receiptView);
 
     connect(bookButton, &QPushButton::clicked, this, &BookingTab::onBookClicked);
+    connect(processButton, &QPushButton::clicked, this, &BookingTab::onProcessClicked);
 }
 
 void BookingTab::onBookClicked() {
@@ -42,6 +51,37 @@ void BookingTab::onBookClicked() {
         return;
     }
 
+    queue.enqueue(r);
+    refreshQueue();
+}
+
+void BookingTab::onProcessClicked() {
+    BookingResult r;
+    if (!queue.dequeue(r)) {
+        QMessageBox::information(this, "Antrian Kosong",
+                                 "Tidak ada pesanan dalam antrian.");
+        return;
+    }
+
+    refreshQueue();
+    showReceipt(r);
+}
+
+void BookingTab::refreshQueue() {
+    queueView->clear();
+
+    vector<BookingResult> items = queue.toVector();
+    for (size_t i = 0; i < items.size(); i++) {
+        const BookingResult& r = items[i];
+        QString line = QString::number(i + 1) + ". Tiket " + QString::number(r.ticket.id)
+                       + " | " + QString::fromStdString(r.ticket.origin) + " - "
+                       + QString::fromStdString(r.ticket.destination)
+                       + " | " + QString::number(r.passengers) + " penumpang";
+        queueView->addItem(line);
+    }
+}
+
+void BookingTab::showReceipt(const BookingResult& r) {
     QString text;
     text += "========== BUKTI PEMESANAN ==========\n";
     text += "ID Tiket        : " + QString::number(r.ticket.id) + "\n";
