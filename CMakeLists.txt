@@ -8,7 +8,10 @@ add_library(tiket_core STATIC
     src/search.cpp
     src/validation.cpp
     src/booking.cpp
+    src/bookingqueue.cpp
+    src/ticketheap.cpp
     src/graph.cpp
+    
 )
 target_include_directories(tiket_core PUBLIC src)
 set_target_properties(tiket_core PROPERTIES CXX_STANDARD 11 CXX_STANDARD_REQUIRED ON)
@@ -32,6 +35,10 @@ if(QT_FOUND)
         gui/mainwindow.cpp
         gui/graphtab.h
         gui/graphtab.cpp
+        gui/bookingtab.h
+        gui/bookingtab.cpp
+        gui/heaptab.h
+        gui/heaptab.cpp
     )
     target_link_libraries(tiket_gui PRIVATE tiket_core Qt${QT_VERSION_MAJOR}::Widgets)
 

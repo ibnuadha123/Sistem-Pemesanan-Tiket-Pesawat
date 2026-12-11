@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 #include "graphtab.h"
-
+#include "bookingtab.h"
+#include "heaptab.h"
 #include <QLabel>
 #include <QTabWidget>
 #include <QVBoxLayout>
@@ -21,11 +22,10 @@ MainWindow::MainWindow(QWidget* parent)
     addFeatureTab(createPlaceholderTab(
         "Searching\n(cari berdasarkan kota asal, tujuan, atau rute)"), "Searching");
     addFeatureTab(new GraphTab(this), "Graph");
-    addFeatureTab(createPlaceholderTab(
-        "Pemesanan\n(pilih ID tiket dan jumlah penumpang)"), "Pemesanan");
+    addFeatureTab(new BookingTab(this), "Pemesanan");
 
     // Tab tambahan (Stack/Queue/Heap) ditambahkan di sini bila modulnya sudah ada:
-    // addFeatureTab(new HeapTab(this), "Heap");
+    addFeatureTab(new HeapTab(this), "Heap");
 
     tabs->setCurrentIndex(3); // tab Graph
 }
