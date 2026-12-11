@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 #include "graphtab.h"
 #include "bookingtab.h"
+#include "heaptab.h"
 #include <QLabel>
 #include <QTabWidget>
 #include <QVBoxLayout>
@@ -24,7 +25,7 @@ MainWindow::MainWindow(QWidget* parent)
     addFeatureTab(new BookingTab(this), "Pemesanan");
 
     // Tab tambahan (Stack/Queue/Heap) ditambahkan di sini bila modulnya sudah ada:
-    // addFeatureTab(new HeapTab(this), "Heap");
+    addFeatureTab(new HeapTab(this), "Heap");
 
     tabs->setCurrentIndex(3); // tab Graph
 }
