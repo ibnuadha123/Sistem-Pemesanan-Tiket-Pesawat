@@ -60,3 +60,36 @@ void bookTicket() {
     cout << "Total bayar     : Rp " << total << '\n';
     cout << "=====================================\n";
 }
+
+// Versi GUI: tidak memakai cin/cout, hasilnya dikembalikan sebagai struct.
+BookingResult createBooking(int ticketId, int passengers) {
+    BookingResult result;
+    result.success = false;
+    result.errorMessage = "";
+    result.ticket = Ticket();
+    result.passengers = 0;
+    result.total = 0;
+
+    if (!isValidTicketID(tickets, ticketId)) {
+        result.errorMessage = "ID tiket tidak ditemukan.";
+        return result;
+    }
+
+    if (!isValidPassengerCount(passengers)) {
+        result.errorMessage = "Jumlah penumpang tidak valid.";
+        return result;
+    }
+
+    // Cari berdasarkan ID, karena urutan vector bisa berubah setelah sorting.
+    for (size_t i = 0; i < tickets.size(); i++) {
+        if (tickets[i].id == ticketId) {
+            result.ticket = tickets[i];
+            break;
+        }
+    }
+
+    result.passengers = passengers;
+    result.total = static_cast<long long>(result.ticket.price) * passengers;
+    result.success = true;
+    return result;
+}
