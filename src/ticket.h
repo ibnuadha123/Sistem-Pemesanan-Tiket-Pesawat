@@ -25,4 +25,20 @@ void displayTickets();
 void sortByPrice();
 void sortByDeparture();
 
+// ---- Tambahan Ezer: Merge Sort (dipakai GUI, tanpa cin/cout) ----
+// Kriteria pengurutan tiket.
+enum SortCriteria {
+    SORT_BY_ID,
+    SORT_BY_PRICE,
+    SORT_BY_DEPARTURE
+};
+
+// Merge Sort pada vector yang diberikan (stabil, O(n log n)).
+// ascending = true  -> kecil ke besar (termurah / paling awal)
+// ascending = false -> besar ke kecil (termahal / paling akhir)
+void mergeSortTickets(vector<Ticket>& list, SortCriteria criteria, bool ascending = true);
+
+// Mengurutkan vector global `tickets` memakai Merge Sort.
+void sortTickets(SortCriteria criteria, bool ascending = true);
+
 #endif
