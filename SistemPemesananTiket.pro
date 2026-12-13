@@ -18,6 +18,7 @@ SOURCES += \
     gui/main.cpp \
     gui/mainwindow.cpp \
     gui/graphtab.cpp \
+    gui/searchtab.cpp \
     gui/bookingtab.cpp \
     gui/heaptab.cpp \
     src/ticket.cpp \
@@ -31,6 +32,7 @@ SOURCES += \
 HEADERS += \
     gui/mainwindow.h \
     gui/graphtab.h \
+    gui/searchtab.h \
     gui/bookingtab.h \
     gui/heaptab.h \
     src/ticket.h \

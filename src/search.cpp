@@ -131,3 +131,71 @@ void searchByRoute() {
                 "========== HASIL PENCARIAN RUTE: " + origin + " -> " + destination + " ==========",
                 "Tidak ada tiket untuk rute " + origin + " -> " + destination + ".");
 }
+
+// ===================== Fungsi untuk GUI =====================
+
+// Kunci pencarian: kota asal, kota tujuan, atau gabungan "asal|tujuan".
+static string makeKey(SearchMode mode, const string& origin, const string& destination) {
+    if (mode == BY_ORIGIN) {
+        return toLowerCase(trim(origin));
+    }
+    if (mode == BY_DESTINATION) {
+        return toLowerCase(trim(destination));
+    }
+    return toLowerCase(trim(origin)) + "|" + toLowerCase(trim(destination));
+}
+
+// Linear Search: periksa data satu per satu dari awal sampai akhir.
+vector<Ticket> linearSearch(const vector<Ticket>& data, SearchMode mode,
+                            const string& origin, const string& destination,
+                            int& comparisons) {
+    const string target = makeKey(mode, origin, destination);
+    vector<Ticket> results;
+    comparisons = 0;
+
+    for (size_t i = 0; i < data.size(); i++) {
+        comparisons++;
+        if (makeKey(mode, data[i].origin, data[i].destination) == target) {
+            results.push_back(data[i]);
+        }
+    }
+    return results;
+}
+
+// Binary Search: data diurutkan dulu, lalu rentang pencarian dibagi dua.
+// Parameter data berupa salinan, jadi urutan data asli tidak berubah.
+vector<Ticket> binarySearch(vector<Ticket> data, SearchMode mode,
+                            const string& origin, const string& destination,
+                            int& comparisons) {
+    sort(data.begin(), data.end(), [mode](const Ticket& a, const Ticket& b) {
+        return makeKey(mode, a.origin, a.destination) <
+               makeKey(mode, b.origin, b.destination);
+    });
+
+    const string target = makeKey(mode, origin, destination);
+    comparisons = 0;
+
+    // Cari posisi PERTAMA yang kuncinya tidak lebih kecil dari target.
+    size_t left = 0;
+    size_t right = data.size();
+    while (left < right) {
+        size_t mid = left + (right - left) / 2;
+        comparisons++;
+        if (makeKey(mode, data[mid].origin, data[mid].destination) < target) {
+            left = mid + 1;   // buang setengah kiri
+        } else {
+            right = mid;      // buang setengah kanan
+        }
+    }
+
+    // Data yang sama letaknya berurutan, ambil semuanya.
+    vector<Ticket> results;
+    for (size_t i = left; i < data.size(); i++) {
+        comparisons++;
+        if (makeKey(mode, data[i].origin, data[i].destination) != target) {
+            break;
+        }
+        results.push_back(data[i]);
+    }
+    return results;
+}

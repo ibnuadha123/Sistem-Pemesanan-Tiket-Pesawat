@@ -1,5 +1,7 @@
 #include "mainwindow.h"
 #include "graphtab.h"
+#include "searchtab.h"
+
 #include "bookingtab.h"
 #include "heaptab.h"
 #include <QLabel>
@@ -19,8 +21,7 @@ MainWindow::MainWindow(QWidget* parent)
         "Daftar Tiket\n(tabel semua tiket dari vector tickets)"), "Daftar Tiket");
     addFeatureTab(createPlaceholderTab(
         "Sorting\n(urutkan berdasarkan harga / waktu keberangkatan)"), "Sorting");
-    addFeatureTab(createPlaceholderTab(
-        "Searching\n(cari berdasarkan kota asal, tujuan, atau rute)"), "Searching");
+    addFeatureTab(new SearchTab(this), "Searching");
     addFeatureTab(new GraphTab(this), "Graph");
     addFeatureTab(new BookingTab(this), "Pemesanan");
 
