@@ -17,9 +17,6 @@ public:
     void addFeatureTab(QWidget* tab, const QString& title);
 
 private:
-    // Tab sementara berisi keterangan, diganti widget asli oleh pemilik modul.
-    QWidget* createPlaceholderTab(const QString& description);
-
     QTabWidget* tabs;
 };
 

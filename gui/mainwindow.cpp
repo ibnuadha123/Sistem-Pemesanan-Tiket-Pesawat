@@ -2,13 +2,10 @@
 #include "graphtab.h"
 #include "stacktab.h"
 #include "searchtab.h"
-
 #include "bookingtab.h"
 #include "heaptab.h"
 #include "tickettab.h"
-#include <QLabel>
 #include <QTabWidget>
-#include <QVBoxLayout>
 
 MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent), tabs(new QTabWidget(this)) {
@@ -35,16 +32,4 @@ MainWindow::MainWindow(QWidget* parent)
 
 void MainWindow::addFeatureTab(QWidget* tab, const QString& title) {
     tabs->addTab(tab, title);
-}
-
-QWidget* MainWindow::createPlaceholderTab(const QString& description) {
-    QWidget* page = new QWidget(this);
-    QVBoxLayout* layout = new QVBoxLayout(page);
-
-    QLabel* label = new QLabel(description + "\n\nBelum diimplementasikan.", page);
-    label->setAlignment(Qt::AlignCenter);
-    label->setStyleSheet("color: gray; font-size: 14px;");
-
-    layout->addWidget(label);
-    return page;
 }
