@@ -17,7 +17,7 @@ BookingTab::BookingTab(QWidget* parent) : QWidget(parent) {
     idInput->setRange(1, 9999);
 
     passengerInput = new QSpinBox(this);
-    passengerInput->setRange(1, 100);
+    passengerInput->setRange(1, 10); // sama dengan isValidPassengerCount (1-10)
 
     QPushButton* bookButton = new QPushButton("Masukkan ke Antrian", this);
     QPushButton* processButton = new QPushButton("Proses Pesanan Berikutnya", this);
