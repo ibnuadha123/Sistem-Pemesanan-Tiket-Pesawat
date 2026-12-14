@@ -35,6 +35,8 @@ if(QT_FOUND)
         gui/mainwindow.cpp
         gui/graphtab.h
         gui/graphtab.cpp
+        gui/stacktab.h
+        gui/stacktab.cpp
         gui/searchtab.h
         gui/searchtab.cpp
         gui/bookingtab.h

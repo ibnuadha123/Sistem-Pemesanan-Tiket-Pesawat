@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 #include "graphtab.h"
+#include "stacktab.h"
 #include "searchtab.h"
 
 #include "bookingtab.h"
@@ -15,16 +16,13 @@ MainWindow::MainWindow(QWidget* parent)
     resize(1000, 680);
     setCentralWidget(tabs);
 
-    // Satu tab per fitur. Untuk integrasi, ganti createPlaceholderTab(...)
-    // dengan widget milik modul masing-masing, contoh: new TicketTab(this).
-    // Buat widget di file sendiri (misal gui/tickettab.h/.cpp) agar tidak bentrok.
     addFeatureTab(new TicketTab(this), "Daftar Tiket dan Sorting");
     addFeatureTab(createPlaceholderTab(
         "Searching\n(cari berdasarkan kota asal, tujuan, atau rute)"), "Searching");
     addFeatureTab(new GraphTab(this), "Graph");
     addFeatureTab(new BookingTab(this), "Pemesanan");
 
-    // Tab tambahan (Stack/Queue/Heap) ditambahkan di sini bila modulnya sudah ada:
+    addFeatureTab(new StackTab(this), "Riwayat");
     addFeatureTab(new HeapTab(this), "Heap");
 
     tabs->setCurrentIndex(0); // Daftar Tiket dan Sorting
