@@ -1,8 +1,10 @@
 #include "searchtab.h"
 #include "../src/search.h"
 #include "../src/validation.h"
+#include "theme.h"
 
 #include <QComboBox>
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
@@ -29,7 +31,13 @@ SearchTab::SearchTab(QWidget* parent)
 
     QPushButton* searchButton = new QPushButton("Cari", this);
 
-    QHBoxLayout* inputLayout = new QHBoxLayout();
+    Theme::setRole(searchButton, "primary");
+    infoLabel->setObjectName("status");
+
+    QFrame* inputCard = Theme::card(this);
+    QHBoxLayout* inputLayout = new QHBoxLayout(inputCard);
+    inputLayout->setContentsMargins(14, 12, 14, 12);
+    inputLayout->setSpacing(10);
     inputLayout->addWidget(modeBox);
     inputLayout->addWidget(methodBox);
     inputLayout->addWidget(originEdit);
@@ -41,10 +49,18 @@ SearchTab::SearchTab(QWidget* parent)
         << "ID" << "Transport" << "Asal" << "Tujuan" << "Harga (Rp)" << "Berangkat");
     table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    table->setAlternatingRowColors(true);
+    table->setShowGrid(false);
+    table->setSelectionBehavior(QAbstractItemView::SelectRows);
+    table->verticalHeader()->setVisible(false);
 
     QVBoxLayout* layout = new QVBoxLayout(this);
-    layout->addLayout(inputLayout);
-    layout->addWidget(table);
+    layout->setContentsMargins(18, 16, 18, 14);
+    layout->setSpacing(12);
+    layout->addWidget(Theme::pageHeader("Searching",
+        "Cari tiket berdasarkan kota asal, kota tujuan, atau rute dengan Linear Search atau Binary Search.", this));
+    layout->addWidget(inputCard);
+    layout->addWidget(table, 1);
     layout->addWidget(infoLabel);
 
     connect(searchButton, &QPushButton::clicked, this, &SearchTab::onSearch);

@@ -1,5 +1,7 @@
 #include "stacktab.h"
+#include "theme.h"
 
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QVBoxLayout>
 #include <QLabel>
@@ -18,7 +20,14 @@ StackTab::StackTab(QWidget *parent) : QWidget(parent) {
     listWidget = new QListWidget(this);
     infoLabel = new QLabel(this);
 
-    QHBoxLayout *topLayout = new QHBoxLayout();
+    Theme::setRole(addButton, "primary");
+    Theme::setRole(clearButton, "danger");
+    infoLabel->setObjectName("status");
+
+    QFrame *topCard = Theme::card(this);
+    QHBoxLayout *topLayout = new QHBoxLayout(topCard);
+    topLayout->setContentsMargins(14, 12, 14, 12);
+    topLayout->setSpacing(10);
     topLayout->addWidget(new QLabel("Riwayat:", this));
     topLayout->addWidget(inputEdit, 1);
     topLayout->addWidget(addButton);
@@ -26,7 +35,11 @@ StackTab::StackTab(QWidget *parent) : QWidget(parent) {
     topLayout->addWidget(clearButton);
 
     QVBoxLayout *mainLayout = new QVBoxLayout(this);
-    mainLayout->addLayout(topLayout);
+    mainLayout->setContentsMargins(18, 16, 18, 14);
+    mainLayout->setSpacing(12);
+    mainLayout->addWidget(Theme::pageHeader("Riwayat (Stack)",
+        "Riwayat pencarian disimpan dalam Stack: yang terakhir masuk berada paling atas dan bisa di-Undo.", this));
+    mainLayout->addWidget(topCard);
     mainLayout->addWidget(listWidget, 1);
     mainLayout->addWidget(infoLabel);
 

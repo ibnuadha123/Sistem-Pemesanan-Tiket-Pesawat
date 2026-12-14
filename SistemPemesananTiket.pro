@@ -29,6 +29,8 @@ SOURCES += \
     src/bookingqueue.cpp \
     src/ticketheap.cpp \
     gui/tickettab.cpp \
+    gui/theme.cpp \
+    gui/headerbanner.cpp \
     src/graph.cpp
 
 HEADERS += \
@@ -45,4 +47,6 @@ HEADERS += \
     src/bookingqueue.h \
     src/ticketheap.h \
     gui/tickettab.h \
+    gui/theme.h \
+    gui/headerbanner.h \
     src/graph.h

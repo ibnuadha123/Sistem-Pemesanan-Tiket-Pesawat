@@ -1,10 +1,12 @@
 #include "graphtab.h"
 #include "../src/graph.h"
+#include "theme.h"
 
 #include <QBrush>
 #include <QColor>
 #include <QComboBox>
 #include <QFont>
+#include <QFrame>
 #include <QGraphicsItem>
 #include <QGraphicsScene>
 #include <QGraphicsSimpleTextItem>
@@ -38,7 +40,12 @@ GraphTab::GraphTab(QWidget* parent)
       view(new QGraphicsView(this)),
       scene(new QGraphicsScene(this)) {
     // Baris input: kota asal, kota tujuan, tombol.
-    QHBoxLayout* inputLayout = new QHBoxLayout;
+    Theme::setRole(searchButton, "primary");
+
+    QFrame* inputCard = Theme::card(this);
+    QHBoxLayout* inputLayout = new QHBoxLayout(inputCard);
+    inputLayout->setContentsMargins(14, 12, 14, 12);
+    inputLayout->setSpacing(10);
     inputLayout->addWidget(new QLabel("Kota asal:", this));
     inputLayout->addWidget(originBox, 1);
     inputLayout->addWidget(new QLabel("Kota tujuan:", this));
@@ -47,8 +54,13 @@ GraphTab::GraphTab(QWidget* parent)
     inputLayout->addWidget(refreshButton);
 
     // Panel kiri: hasil rute. Panel kanan: gambar graph.
-    QVBoxLayout* resultLayout = new QVBoxLayout;
-    resultLayout->addWidget(new QLabel("Rute dengan biaya minimum:", this));
+    QFrame* resultCard = Theme::card(this);
+    QVBoxLayout* resultLayout = new QVBoxLayout(resultCard);
+    resultLayout->setContentsMargins(16, 14, 16, 16);
+    resultLayout->setSpacing(10);
+    QLabel* resultTitle = new QLabel("Rute dengan biaya minimum", resultCard);
+    resultTitle->setObjectName("cardTitle");
+    resultLayout->addWidget(resultTitle);
     resultLayout->addWidget(resultList, 1);
     totalLabel->setWordWrap(true);
     QFont totalFont = totalLabel->font();
@@ -62,17 +74,22 @@ GraphTab::GraphTab(QWidget* parent)
     view->setBackgroundBrush(Qt::white);
 
     QHBoxLayout* contentLayout = new QHBoxLayout;
-    contentLayout->addLayout(resultLayout, 1);
+    contentLayout->addWidget(resultCard, 1);
+    contentLayout->setSpacing(14);
     contentLayout->addWidget(view, 2);
 
     QLabel* note = new QLabel(
         "Catatan: data kota dan biaya adalah simulasi, bukan harga aktual. "
         "Rute bersifat berarah sesuai tiket (asal -> tujuan).", this);
     note->setWordWrap(true);
-    note->setStyleSheet("color: gray;");
+    note->setObjectName("muted");
 
     QVBoxLayout* mainLayout = new QVBoxLayout(this);
-    mainLayout->addLayout(inputLayout);
+    mainLayout->setContentsMargins(18, 16, 18, 14);
+    mainLayout->setSpacing(12);
+    mainLayout->addWidget(Theme::pageHeader("Graph: Rute Termurah",
+        "Kota sebagai simpul dan tiket sebagai sisi berbobot harga. Rute dihitung dengan algoritma Dijkstra.", this));
+    mainLayout->addWidget(inputCard);
     mainLayout->addLayout(contentLayout, 1);
     mainLayout->addWidget(note);
 
@@ -80,6 +97,21 @@ GraphTab::GraphTab(QWidget* parent)
     connect(refreshButton, SIGNAL(clicked()), this, SLOT(reloadCities()));
 
     reloadCities();
+}
+
+void GraphTab::fitGraph() {
+    if (scene->items().isEmpty()) return;
+    view->fitInView(scene->sceneRect(), Qt::KeepAspectRatio);
+}
+
+void GraphTab::resizeEvent(QResizeEvent* event) {
+    QWidget::resizeEvent(event);
+    fitGraph();
+}
+
+void GraphTab::showEvent(QShowEvent* event) {
+    QWidget::showEvent(event);
+    fitGraph();
 }
 
 void GraphTab::reloadCities() {
@@ -186,7 +218,7 @@ void GraphTab::drawGraph(const std::vector<std::string>& highlightPath) {
     }
 
     const QColor normalColor(150, 150, 150);
-    const QColor highlightColor(220, 40, 40);
+    const QColor highlightColor(255, 138, 31);
 
     // Gambar sisi berarah (garis + panah + harga).
     for (size_t i = 0; i < edges.size(); i++) {
@@ -254,8 +286,8 @@ void GraphTab::drawGraph(const std::vector<std::string>& highlightPath) {
         QGraphicsEllipseItem* node = scene->addEllipse(
             center.x() - nodeRadius, center.y() - nodeRadius,
             nodeRadius * 2.0, nodeRadius * 2.0,
-            QPen(highlighted ? highlightColor : QColor(60, 90, 160), 2.0),
-            QBrush(highlighted ? QColor(255, 225, 225) : QColor(220, 230, 250)));
+            QPen(highlighted ? highlightColor : QColor(27, 127, 204), 2.0),
+            QBrush(highlighted ? QColor(255, 232, 207) : QColor(220, 236, 250)));
         node->setZValue(4);
 
         QGraphicsSimpleTextItem* name = scene->addSimpleText(toQString(cities[i]));
@@ -269,4 +301,5 @@ void GraphTab::drawGraph(const std::vector<std::string>& highlightPath) {
     }
 
     scene->setSceneRect(scene->itemsBoundingRect().adjusted(-20, -20, 20, 20));
+    fitGraph();
 }

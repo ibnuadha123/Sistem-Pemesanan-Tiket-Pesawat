@@ -1,7 +1,9 @@
 #include "tickettab.h"
 #include "ticket.h"
+#include "theme.h"
 
 #include <QComboBox>
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
@@ -52,13 +54,24 @@ TicketTab::TicketTab(QWidget* parent)
     // Urutan diatur oleh Merge Sort kita, bukan oleh klik header bawaan Qt.
     table->setSortingEnabled(false);
 
-    QHBoxLayout* controls = new QHBoxLayout();
-    controls->addWidget(new QLabel("Urutkan berdasarkan:", this));
+    Theme::setRole(sortButton, "primary");
+    statusLabel->setObjectName("status");
+    table->setShowGrid(false);
+
+    QFrame* controlCard = Theme::card(this);
+    QHBoxLayout* controls = new QHBoxLayout(controlCard);
+    controls->setContentsMargins(14, 12, 14, 12);
+    controls->setSpacing(10);
+    controls->addWidget(new QLabel("Urutkan berdasarkan:", controlCard));
     controls->addWidget(criteriaBox, 1);
     controls->addWidget(sortButton);
 
     QVBoxLayout* layout = new QVBoxLayout(this);
-    layout->addLayout(controls);
+    layout->setContentsMargins(18, 16, 18, 14);
+    layout->setSpacing(12);
+    layout->addWidget(Theme::pageHeader("Daftar Tiket dan Sorting",
+        "Semua tiket yang tersedia. Urutkan dengan Merge Sort berdasarkan harga, jam berangkat, atau ID.", this));
+    layout->addWidget(controlCard);
     layout->addWidget(table, 1);
     layout->addWidget(statusLabel);
 

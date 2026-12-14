@@ -44,6 +44,10 @@ if(QT_FOUND)
         gui/heaptab.cpp
         gui/tickettab.h
         gui/tickettab.cpp
+        gui/theme.h
+        gui/theme.cpp
+        gui/headerbanner.h
+        gui/headerbanner.cpp
     )
     target_link_libraries(tiket_gui PRIVATE tiket_core Qt${QT_VERSION_MAJOR}::Widgets)
 
