@@ -17,8 +17,7 @@ MainWindow::MainWindow(QWidget* parent)
     setCentralWidget(tabs);
 
     addFeatureTab(new TicketTab(this), "Daftar Tiket dan Sorting");
-    addFeatureTab(createPlaceholderTab(
-        "Searching\n(cari berdasarkan kota asal, tujuan, atau rute)"), "Searching");
+    addFeatureTab(new SearchTab(this), "Searching");
     addFeatureTab(new GraphTab(this), "Graph");
     addFeatureTab(new BookingTab(this), "Pemesanan");
 
