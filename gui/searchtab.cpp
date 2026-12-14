@@ -1,5 +1,6 @@
 #include "searchtab.h"
 #include "../src/search.h"
+#include "../src/validation.h"
 
 #include <QComboBox>
 #include <QHBoxLayout>
@@ -66,10 +67,22 @@ void SearchTab::onSearch() {
     const QString origin = originEdit->text().trimmed();
     const QString destination = destinationEdit->text().trimmed();
 
-    if ((mode != BY_DESTINATION && origin.isEmpty()) ||
-        (mode != BY_ORIGIN && destination.isEmpty())) {
-        QMessageBox::warning(this, "Input kosong", "Nama kota harus diisi.");
-        return;
+    // Validasi nama kota (modul validation): tidak kosong, hanya huruf dan spasi.
+    if (mode != BY_DESTINATION) {
+        const string error = cityNameError(origin.toStdString());
+        if (!error.empty()) {
+            QMessageBox::warning(this, "Input tidak valid",
+                                 "Kota asal: " + QString::fromStdString(error));
+            return;
+        }
+    }
+    if (mode != BY_ORIGIN) {
+        const string error = cityNameError(destination.toStdString());
+        if (!error.empty()) {
+            QMessageBox::warning(this, "Input tidak valid",
+                                 "Kota tujuan: " + QString::fromStdString(error));
+            return;
+        }
     }
 
     int comparisons = 0;

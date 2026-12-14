@@ -1,6 +1,7 @@
 #include "bookingtab.h"
 #include "booking.h"
 #include "ticket.h"
+#include "validation.h"
 
 #include <QFormLayout>
 #include <QLabel>
@@ -43,6 +44,14 @@ BookingTab::BookingTab(QWidget* parent) : QWidget(parent) {
 }
 
 void BookingTab::onBookClicked() {
+    // Validasi input (modul validation) agar pesan error lebih spesifik.
+    string error = ticketIDError(tickets, idInput->value());
+    if (error.empty()) error = passengerCountError(passengerInput->value());
+    if (!error.empty()) {
+        QMessageBox::warning(this, "Input tidak valid", QString::fromStdString(error));
+        return;
+    }
+
     BookingResult r = createBooking(idInput->value(), passengerInput->value());
 
     if (!r.success) {
