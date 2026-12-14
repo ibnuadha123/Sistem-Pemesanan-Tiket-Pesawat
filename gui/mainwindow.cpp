@@ -4,6 +4,7 @@
 
 #include "bookingtab.h"
 #include "heaptab.h"
+#include "tickettab.h"
 #include <QLabel>
 #include <QTabWidget>
 #include <QVBoxLayout>
@@ -17,18 +18,16 @@ MainWindow::MainWindow(QWidget* parent)
     // Satu tab per fitur. Untuk integrasi, ganti createPlaceholderTab(...)
     // dengan widget milik modul masing-masing, contoh: new TicketTab(this).
     // Buat widget di file sendiri (misal gui/tickettab.h/.cpp) agar tidak bentrok.
+    addFeatureTab(new TicketTab(this), "Daftar Tiket dan Sorting");
     addFeatureTab(createPlaceholderTab(
-        "Daftar Tiket\n(tabel semua tiket dari vector tickets)"), "Daftar Tiket");
-    addFeatureTab(createPlaceholderTab(
-        "Sorting\n(urutkan berdasarkan harga / waktu keberangkatan)"), "Sorting");
-    addFeatureTab(new SearchTab(this), "Searching");
+        "Searching\n(cari berdasarkan kota asal, tujuan, atau rute)"), "Searching");
     addFeatureTab(new GraphTab(this), "Graph");
     addFeatureTab(new BookingTab(this), "Pemesanan");
 
     // Tab tambahan (Stack/Queue/Heap) ditambahkan di sini bila modulnya sudah ada:
     addFeatureTab(new HeapTab(this), "Heap");
 
-    tabs->setCurrentIndex(3); // tab Graph
+    tabs->setCurrentIndex(0); // Daftar Tiket dan Sorting
 }
 
 void MainWindow::addFeatureTab(QWidget* tab, const QString& title) {

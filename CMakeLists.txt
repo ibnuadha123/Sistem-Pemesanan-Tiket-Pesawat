@@ -41,6 +41,8 @@ if(QT_FOUND)
         gui/bookingtab.cpp
         gui/heaptab.h
         gui/heaptab.cpp
+        gui/tickettab.h
+        gui/tickettab.cpp
     )
     target_link_libraries(tiket_gui PRIVATE tiket_core Qt${QT_VERSION_MAJOR}::Widgets)
 
