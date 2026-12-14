@@ -1,5 +1,7 @@
 #include "mainwindow.h"
 #include "graphtab.h"
+#include "searchtab.h"
+
 #include "bookingtab.h"
 #include "heaptab.h"
 #include "tickettab.h"
