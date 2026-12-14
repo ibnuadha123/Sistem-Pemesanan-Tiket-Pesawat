@@ -2,6 +2,7 @@
 #include "booking.h"
 #include "ticket.h"
 #include "validation.h"
+#include "graph.h" // formatRupiah
 
 #include <QFormLayout>
 #include <QLabel>
@@ -98,9 +99,9 @@ void BookingTab::showReceipt(const BookingResult& r) {
     text += "Rute            : " + QString::fromStdString(r.ticket.origin) + " - "
             + QString::fromStdString(r.ticket.destination) + "\n";
     text += "Berangkat       : " + QString::fromStdString(r.ticket.departure) + "\n";
-    text += "Harga/penumpang : Rp " + QString::number(r.ticket.price) + "\n";
+    text += "Harga/penumpang : " + QString::fromStdString(formatRupiah(r.ticket.price)) + "\n";
     text += "Jumlah penumpang: " + QString::number(r.passengers) + "\n";
-    text += "Total bayar     : Rp " + QString::number(r.total) + "\n";
+    text += "Total bayar     : " + QString::fromStdString(formatRupiah(r.total)) + "\n";
     text += "=====================================";
     receiptView->setPlainText(text);
 }

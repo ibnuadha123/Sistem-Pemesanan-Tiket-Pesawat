@@ -1,6 +1,7 @@
 #include "searchtab.h"
 #include "../src/search.h"
 #include "../src/validation.h"
+#include "../src/graph.h" // formatRupiah
 
 #include <QComboBox>
 #include <QHBoxLayout>
@@ -38,7 +39,7 @@ SearchTab::SearchTab(QWidget* parent)
 
     table->setColumnCount(6);
     table->setHorizontalHeaderLabels(QStringList()
-        << "ID" << "Transport" << "Asal" << "Tujuan" << "Harga (Rp)" << "Berangkat");
+        << "ID" << "Transport" << "Asal" << "Tujuan" << "Harga" << "Berangkat");
     table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 
@@ -103,7 +104,7 @@ void SearchTab::onSearch() {
             << QString::fromStdString(t.transport)
             << QString::fromStdString(t.origin)
             << QString::fromStdString(t.destination)
-            << QString::number(t.price)
+            << QString::fromStdString(formatRupiah(t.price))
             << QString::fromStdString(t.departure);
         for (int col = 0; col < cells.size(); col++) {
             table->setItem(row, col, new QTableWidgetItem(cells[col]));

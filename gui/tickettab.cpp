@@ -1,11 +1,11 @@
 #include "tickettab.h"
 #include "ticket.h"
+#include "graph.h" // formatRupiah
 
 #include <QComboBox>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
-#include <QLocale>
 #include <QPushButton>
 #include <QTableWidget>
 #include <QTableWidgetItem>
@@ -41,7 +41,7 @@ TicketTab::TicketTab(QWidget* parent)
     // Pengaturan tabel.
     table->setColumnCount(ColCount);
     table->setHorizontalHeaderLabels(
-        QStringList() << "ID" << "Transportasi" << "Asal" << "Tujuan" << "Harga (Rp)" << "Berangkat");
+        QStringList() << "ID" << "Transportasi" << "Asal" << "Tujuan" << "Harga" << "Berangkat");
     table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table->setSelectionBehavior(QAbstractItemView::SelectRows);
     table->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -68,8 +68,6 @@ TicketTab::TicketTab(QWidget* parent)
 }
 
 void TicketTab::refreshTable() {
-    QLocale indo(QLocale::Indonesian, QLocale::Indonesia); // pemisah ribuan titik: 1.250.000
-
     table->setRowCount(static_cast<int>(tickets.size()));
     for (size_t i = 0; i < tickets.size(); i++) {
         const Ticket& t = tickets[i];
@@ -79,7 +77,7 @@ void TicketTab::refreshTable() {
         table->setItem(row, ColTransport, makeItem(QString::fromStdString(t.transport)));
         table->setItem(row, ColOrigin, makeItem(QString::fromStdString(t.origin)));
         table->setItem(row, ColDestination, makeItem(QString::fromStdString(t.destination)));
-        table->setItem(row, ColPrice, makeItem(indo.toString(t.price), Qt::AlignRight | Qt::AlignVCenter));
+        table->setItem(row, ColPrice, makeItem(QString::fromStdString(formatRupiah(t.price)), Qt::AlignRight | Qt::AlignVCenter));
         table->setItem(row, ColDeparture, makeItem(QString::fromStdString(t.departure), Qt::AlignCenter));
     }
 

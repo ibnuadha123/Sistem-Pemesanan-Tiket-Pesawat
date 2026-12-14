@@ -1,5 +1,6 @@
 #include "heaptab.h"
 #include "ticket.h"
+#include "graph.h" // formatRupiah
 
 #include <QLabel>
 #include <QListWidget>
@@ -39,7 +40,7 @@ void HeapTab::onPopClicked() {
         "ID " + QString::number(t.id) + ": "
         + QString::fromStdString(t.origin) + " - "
         + QString::fromStdString(t.destination)
-        + "\nHarga: Rp " + QString::number(t.price));
+        + "\nHarga: " + QString::fromStdString(formatRupiah(t.price)));
     refreshView();
 }
 
@@ -56,7 +57,7 @@ void HeapTab::refreshView() {
         topLabel->setText("Tiket termurah (puncak heap): ID " + QString::number(top.id)
                           + " | " + QString::fromStdString(top.origin) + " - "
                           + QString::fromStdString(top.destination)
-                          + " | Rp " + QString::number(top.price));
+                          + " | " + QString::fromStdString(formatRupiah(top.price)));
     } else {
         topLabel->setText("Heap kosong.");
     }
@@ -67,6 +68,6 @@ void HeapTab::refreshView() {
         listView->addItem(QString::number(i + 1) + ". ID " + QString::number(t.id)
                           + " | " + QString::fromStdString(t.origin) + " - "
                           + QString::fromStdString(t.destination)
-                          + " | Rp " + QString::number(t.price));
+                          + " | " + QString::fromStdString(formatRupiah(t.price)));
     }
 }
