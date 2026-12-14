@@ -16,13 +16,19 @@ MainWindow::MainWindow(QWidget* parent)
     resize(1000, 680);
     setCentralWidget(tabs);
 
+    SearchTab* searchTab = new SearchTab(this);
+    StackTab* historyTab = new StackTab(this);
+
     addFeatureTab(new TicketTab(this), "Daftar Tiket dan Sorting");
-    addFeatureTab(new SearchTab(this), "Searching");
+    addFeatureTab(searchTab, "Searching");
     addFeatureTab(new GraphTab(this), "Graph");
     addFeatureTab(new BookingTab(this), "Pemesanan");
 
-    addFeatureTab(new StackTab(this), "Riwayat");
+    addFeatureTab(historyTab, "Riwayat");
     addFeatureTab(new HeapTab(this), "Heap");
+
+    // Setiap pencarian yang berhasil dijalankan dicatat ke tab Riwayat (Stack).
+    connect(searchTab, &SearchTab::searchDone, historyTab, &StackTab::pushHistory);
 
     tabs->setCurrentIndex(0); // Daftar Tiket dan Sorting
 }
