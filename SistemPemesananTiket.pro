@@ -18,17 +18,29 @@ SOURCES += \
     gui/main.cpp \
     gui/mainwindow.cpp \
     gui/graphtab.cpp \
+    gui/searchtab.cpp \
+    gui/bookingtab.cpp \
+    gui/heaptab.cpp \
     src/ticket.cpp \
     src/search.cpp \
     src/validation.cpp \
     src/booking.cpp \
+    src/bookingqueue.cpp \
+    src/ticketheap.cpp \
+    gui/tickettab.cpp \
     src/graph.cpp
 
 HEADERS += \
     gui/mainwindow.h \
     gui/graphtab.h \
+    gui/searchtab.h \
+    gui/bookingtab.h \
+    gui/heaptab.h \
     src/ticket.h \
     src/search.h \
     src/validation.h \
     src/booking.h \
+    src/bookingqueue.h \
+    src/ticketheap.h \
+    gui/tickettab.h \
     src/graph.h
